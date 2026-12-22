@@ -1,0 +1,55 @@
+@model ReyhanOdevDagitimPortali.ViewModels.ClassroomViewModel
+@{
+    ViewData["Title"] = "Sınıfı Düzenle";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="fas fa-edit mr-1"></i> Sınıfı Düzenle
+                </h6>
+                <a asp-action="Index" class="btn btn-sm btn-secondary">
+                    <i class="fas fa-arrow-left mr-1"></i> Listeye Dön
+                </a>
+            </div>
+            <div class="card-body">
+                <form asp-action="Edit" method="post">
+                    <input type="hidden" asp-for="ClassroomId" />
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <div class="form-group">
+                        <label asp-for="ClassName" class="font-weight-bold"></label>
+                        <input asp-for="ClassName" class="form-control" />
+                        <span asp-validation-for="ClassName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Department" class="font-weight-bold"></label>
+                        <input asp-for="Department" class="form-control" />
+                        <span asp-validation-for="Department" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="AcademicYear" class="font-weight-bold"></label>
+                        <input asp-for="AcademicYear" class="form-control" />
+                        <span asp-validation-for="AcademicYear" class="text-danger small"></span>
+                    </div>
+
+                    <hr />
+                    <div class="d-flex justify-content-end">
+                        <a asp-action="Index" class="btn btn-secondary mr-2">İptal</a>
+                        <button type="submit" class="btn btn-primary px-4 font-weight-bold">
+                            <i class="fas fa-save mr-1"></i> Değişiklikleri Kaydet
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

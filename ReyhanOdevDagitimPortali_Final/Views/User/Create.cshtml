@@ -1,0 +1,76 @@
+@model ReyhanOdevDagitimPortali.ViewModels.UserViewModel
+@{
+    ViewData["Title"] = "Yeni Kullanıcı Ekle";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="fas fa-user-plus mr-1"></i> Yeni Kullanıcı Kaydı
+                </h6>
+                <a asp-action="Index" class="btn btn-sm btn-secondary">
+                    <i class="fas fa-arrow-left mr-1"></i> Listeye Dön
+                </a>
+            </div>
+            <div class="card-body">
+                <form asp-action="Create" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <div class="form-group">
+                        <label asp-for="FullName" class="font-weight-bold"></label>
+                        <input asp-for="FullName" class="form-control" placeholder="Ad Soyad" />
+                        <span asp-validation-for="FullName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="UserName" class="font-weight-bold"></label>
+                        <input asp-for="UserName" class="form-control" placeholder="Kullanıcı Adı" />
+                        <span asp-validation-for="UserName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Email" class="font-weight-bold"></label>
+                        <input asp-for="Email" type="email" class="form-control" placeholder="ornek@universite.edu.tr" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Password" class="font-weight-bold"></label>
+                        <input asp-for="Password" type="password" class="form-control" placeholder="Şifre" />
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Role" class="font-weight-bold"></label>
+                        <select asp-for="Role" class="form-control" asp-items="Html.GetEnumSelectList<ReyhanOdevDagitimPortali.Models.UserRole>()">
+                        </select>
+                        <span asp-validation-for="Role" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="ClassroomId" class="font-weight-bold"></label>
+                        <select asp-for="ClassroomId" class="form-control" asp-items="ViewBag.Classrooms">
+                            <option value="">-- Sınıf Seçiniz (Öğrenci ise) --</option>
+                        </select>
+                        <span asp-validation-for="ClassroomId" class="text-danger small"></span>
+                    </div>
+
+                    <hr />
+
+                    <div class="d-flex justify-content-end">
+                        <a asp-action="Index" class="btn btn-secondary mr-2">İptal</a>
+                        <button type="submit" class="btn btn-primary px-4 font-weight-bold">
+                            <i class="fas fa-save mr-1"></i> Kullanıcıyı Kaydet
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

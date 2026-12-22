@@ -1,0 +1,57 @@
+@model ReyhanOdevDagitimPortali.ViewModels.CourseViewModel
+@{
+    ViewData["Title"] = "Yeni Ders Ekle";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="fas fa-plus mr-1"></i> Yeni Ders Tanımla
+                </h6>
+                <a asp-action="Index" class="btn btn-sm btn-secondary">
+                    <i class="fas fa-arrow-left mr-1"></i> Listeye Dön
+                </a>
+            </div>
+            <div class="card-body">
+                <form asp-action="Create" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <div class="form-group">
+                        <label asp-for="CourseCode" class="font-weight-bold"></label>
+                        <input asp-for="CourseCode" class="form-control" placeholder="Örn: IP101, VT201" />
+                        <span asp-validation-for="CourseCode" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="CourseName" class="font-weight-bold"></label>
+                        <input asp-for="CourseName" class="form-control" placeholder="Örn: İnternet Programcılığı I" />
+                        <span asp-validation-for="CourseName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="TeacherId" class="font-weight-bold"></label>
+                        <select asp-for="TeacherId" class="form-control" asp-items="ViewBag.Teachers">
+                            <option value="">-- Öğretim Görevlisi Seçiniz --</option>
+                        </select>
+                        <span asp-validation-for="TeacherId" class="text-danger small"></span>
+                    </div>
+
+                    <hr />
+
+                    <div class="d-flex justify-content-end">
+                        <a asp-action="Index" class="btn btn-secondary mr-2">İptal</a>
+                        <button type="submit" class="btn btn-primary px-4 font-weight-bold">
+                            <i class="fas fa-save mr-1"></i> Dersi Kaydet
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

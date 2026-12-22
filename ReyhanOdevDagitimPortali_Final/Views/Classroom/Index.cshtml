@@ -1,0 +1,76 @@
+@model IEnumerable<ReyhanOdevDagitimPortali.ViewModels.ClassroomViewModel>
+@{
+    ViewData["Title"] = "Sınıflar Listesi";
+}
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+        <h6 class="m-0 font-weight-bold text-primary">
+            <i class="fas fa-chalkboard mr-1"></i> Sınıflar / Şubeler Listesi
+        </h6>
+        <a asp-action="Create" class="btn btn-primary btn-sm shadow-sm">
+            <i class="fas fa-plus fa-sm text-white-50 mr-1"></i> Yeni Sınıf Ekle
+        </a>
+    </div>
+    <div class="card-body">
+        <div class="alert alert-info py-2 small mb-3">
+            <i class="fas fa-info-circle mr-1"></i>
+            <strong>Çoklu Sınıf Dağıtımı:</strong> Buradaki sınıflar, ödev oluştururken birden fazla sınıf seçebilmeniz için kullanılır.
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover" width="100%" cellspacing="0">
+                <thead class="thead-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Sınıf Adı</th>
+                        <th>Bölüm</th>
+                        <th>Akademik Yıl</th>
+                        <th>Öğrenci Sayısı</th>
+                        <th>Dağıtılan Ödev</th>
+                        <th>İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-4">Henüz kayıtlı sınıf bulunmamaktadır.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="align-middle text-center font-weight-bold">@item.ClassroomId</td>
+                                <td class="align-middle font-weight-bold text-primary">@item.ClassName</td>
+                                <td class="align-middle">@item.Department</td>
+                                <td class="align-middle text-center">@item.AcademicYear</td>
+                                <td class="align-middle text-center">
+                                    <span class="badge badge-secondary px-2 py-1">@item.StudentCount Öğrenci</span>
+                                </td>
+                                <td class="align-middle text-center">
+                                    <span class="badge badge-info px-2 py-1">@item.AssignmentCount Ödev</span>
+                                </td>
+                                <td class="align-middle text-center">
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <a asp-action="Edit" asp-route-id="@item.ClassroomId" class="btn btn-warning" title="Düzenle">
+                                            <i class="fas fa-edit"></i> Düzenle
+                                        </a>
+                                        <form asp-action="Delete" asp-route-id="@item.ClassroomId" method="post" class="d-inline" onsubmit="return confirm('Bu sınıfı silmek istediğinize emin misiniz?');">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-danger btn-sm" title="Sil">
+                                                <i class="fas fa-trash"></i> Sil
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

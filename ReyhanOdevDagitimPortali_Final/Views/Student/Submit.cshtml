@@ -1,0 +1,58 @@
+@model ReyhanOdevDagitimPortali.ViewModels.StudentSubmitViewModel
+@{
+    Layout = "_LayoutStudent";
+    ViewData["Title"] = "Ödev Teslim Et";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card shadow mb-4">
+            <div class="card-header bg-primary text-white py-3 d-flex justify-content-between align-items-center">
+                <h6 class="m-0 font-weight-bold">
+                    <i class="fas fa-cloud-upload-alt mr-2"></i> Ödev Dosyası Yükle ve Teslim Et
+                </h6>
+                <a asp-action="Index" class="btn btn-sm btn-light text-primary font-weight-bold">Geri Dön</a>
+            </div>
+            <div class="card-body">
+                <div class="mb-4 p-3 bg-light rounded border-left-primary">
+                    <div class="small text-muted">@Model.CourseName</div>
+                    <h5 class="font-weight-bold text-gray-900 mb-1">@Model.AssignmentTitle</h5>
+                    <div class="small text-danger font-weight-bold">
+                        <i class="fas fa-clock mr-1"></i> Son Teslim: @Model.Deadline.ToString("dd.MM.yyyy HH:mm")
+                    </div>
+                </div>
+
+                <form asp-action="Submit" method="post" enctype="multipart/form-data">
+                    <input type="hidden" asp-for="AssignmentId" />
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <div class="form-group">
+                        <label asp-for="SubmissionFile" class="font-weight-bold"></label>
+                        <input asp-for="SubmissionFile" type="file" class="form-control-file border p-2 rounded bg-light" required />
+                        <span asp-validation-for="SubmissionFile" class="text-danger small"></span>
+                        <small class="form-text text-muted">Proje dosyalarınızı `.zip`, `.pdf` veya `.docx` formatında yükleyebilirsiniz.</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="StudentNote" class="font-weight-bold"></label>
+                        <textarea asp-for="StudentNote" rows="4" class="form-control" placeholder="Öğretmeninize iletmek istediğiniz bir not varsa buraya yazabilirsiniz..."></textarea>
+                        <span asp-validation-for="StudentNote" class="text-danger small"></span>
+                    </div>
+
+                    <hr />
+
+                    <div class="d-flex justify-content-end">
+                        <a asp-action="Index" class="btn btn-secondary mr-2">İptal</a>
+                        <button type="submit" class="btn btn-success px-4 font-weight-bold">
+                            <i class="fas fa-paper-plane mr-2"></i> Ödevi Teslim Et
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

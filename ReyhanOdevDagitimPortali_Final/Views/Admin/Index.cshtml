@@ -1,0 +1,208 @@
+@model ReyhanOdevDagitimPortali.ViewModels.DashboardViewModel
+@{
+    ViewData["Title"] = "Genel Bakış";
+}
+
+<!-- Page Heading -->
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">Yönetim Paneli & Genel Bakış</h1>
+    <a asp-controller="Assignment" asp-action="Create" class="d-none d-sm-inline-block btn btn-sm btn-primary shadow-sm">
+        <i class="fas fa-plus fa-sm text-white-50 mr-1"></i> Yeni Ödev Dağıt
+    </a>
+</div>
+
+<!-- Content Row (İstatistik Kartları) -->
+<div class="row">
+
+    <!-- Toplam Ödev Kartı -->
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-primary shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                            Toplam Dağıtılan Ödev
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.TotalAssignments</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-tasks fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Aktif Dersler Kartı -->
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-success shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                            Aktif Ders Sayısı
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.TotalCourses</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-book-open fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Kayıtlı Öğrenci Kartı -->
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-info shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                            Kayıtlı Öğrenci Sayısı
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.TotalStudents</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-user-graduate fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Teslim Edilen Ödevler Kartı -->
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-warning shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                            Teslim Edilen Ödevler
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">
+                            @Model.TotalSubmissions
+                            <small class="text-muted font-weight-normal">(@Model.PendingSubmissions bekleyen)</small>
+                        </div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-file-signature fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Content Row (Tablolar) -->
+<div class="row">
+
+    <!-- Son Eklenen Ödevler Tablosu -->
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                <h6 class="m-0 font-weight-bold text-primary">Son Dağıtılan Ödevler</h6>
+                <a asp-controller="Assignment" asp-action="Index" class="small">Tümünü Gör &rarr;</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="thead-light">
+                            <tr>
+                                <th>Ödev Başlığı</th>
+                                <th>Ders</th>
+                                <th>Son Tarih</th>
+                                <th>İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (!Model.RecentAssignments.Any())
+                            {
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted py-3">Henüz ödev eklenmemiş.</td>
+                                </tr>
+                            }
+                            else
+                            {
+                                @foreach (var assignment in Model.RecentAssignments)
+                                {
+                                    <tr>
+                                        <td class="font-weight-bold">@assignment.Title</td>
+                                        <td><span class="badge badge-light border">@(assignment.Course?.CourseName ?? "-")</span></td>
+                                        <td class="small text-danger">@assignment.Deadline.ToString("dd.MM.yyyy HH:mm")</td>
+                                        <td>
+                                            <a asp-controller="Assignment" asp-action="Details" asp-route-id="@assignment.AssignmentId" class="btn btn-sm btn-outline-info">
+                                                İncele
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Son Gelen Teslimler Tablosu -->
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                <h6 class="m-0 font-weight-bold text-success">Son Gelen Ödev Teslimleri</h6>
+                <a asp-controller="Submission" asp-action="Index" class="small">Tümünü Gör &rarr;</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="thead-light">
+                            <tr>
+                                <th>Öğrenci</th>
+                                <th>Ödev</th>
+                                <th>Puan</th>
+                                <th>İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (!Model.RecentSubmissions.Any())
+                            {
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted py-3">Henüz teslim edilen ödev yok.</td>
+                                </tr>
+                            }
+                            else
+                            {
+                                @foreach (var sub in Model.RecentSubmissions)
+                                {
+                                    <tr>
+                                        <td>
+                                            <i class="fas fa-user-circle text-gray-400 mr-1"></i>
+                                            @(sub.Student?.FullName ?? "-")
+                                        </td>
+                                        <td class="small">@(sub.Assignment?.Title ?? "-")</td>
+                                        <td>
+                                            @if (sub.Grade.HasValue)
+                                            {
+                                                <span class="badge badge-success">@sub.Grade Puan</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge badge-warning">Bekliyor</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            <a asp-controller="Submission" asp-action="Review" asp-route-id="@sub.SubmissionId" class="btn btn-sm btn-outline-primary">
+                                                Not Ver
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>

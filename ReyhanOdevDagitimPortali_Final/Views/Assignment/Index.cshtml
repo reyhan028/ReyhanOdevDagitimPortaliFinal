@@ -1,0 +1,218 @@
+@model IEnumerable<ReyhanOdevDagitimPortali.Models.Assignment>
+@{
+    ViewData["Title"] = "Ödevler Listesi";
+}
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3 d-flex flex-wrap flex-row align-items-center justify-content-between">
+        <h6 class="m-0 font-weight-bold text-primary">
+            <i class="fas fa-tasks mr-1"></i> Dağıtılan Ödevler Listesi
+        </h6>
+        <div class="d-flex align-items-center">
+            <form method="get" asp-action="Index" class="form-inline mr-2">
+                <select name="classroomId" class="form-control form-control-sm" onchange="this.form.submit()">
+                    <option value="">Tüm Sınıflar</option>
+                    @if (ViewBag.Classrooms != null)
+                    {
+                        foreach (var cls in (List<ReyhanOdevDagitimPortali.Models.Classroom>)ViewBag.Classrooms)
+                        {
+                            if (ViewBag.SelectedClassroomId != null && (int)ViewBag.SelectedClassroomId == cls.ClassroomId)
+                            {
+                                <option value="@cls.ClassroomId" selected>@cls.ClassName</option>
+                            }
+                            else
+                            {
+                                <option value="@cls.ClassroomId">@cls.ClassName</option>
+                            }
+                        }
+                    }
+                </select>
+            </form>
+            <a asp-action="Create" class="btn btn-primary btn-sm shadow-sm">
+                <i class="fas fa-plus fa-sm text-white-50 mr-1"></i> Yeni Ödev Dağıt
+            </a>
+        </div>
+    </div>
+    <div class="card-body">
+
+        <!-- AJAX Açıklama Rozeti (Hocaya sunum yaparken göstermek için) -->
+        <div class="alert alert-info py-2 small mb-3">
+            <i class="fas fa-info-circle mr-1"></i>
+            <strong>AJAX Kullanımı:</strong> Tablodaki <span class="badge badge-danger">AJAX ile Sil</span> butonuna tıklandığında sayfa yenilenmeden asenkron olarak AJAX POST isteği gönderilir ve kayıt tablodan animasyonla kaldırılır.
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover" id="assignmentsTable" width="100%" cellspacing="0">
+                <thead class="thead-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Ödev Başlığı</th>
+                        <th>Ders</th>
+                        <th>Sınıflar</th>
+                        <th>Ödevi Veren</th>
+                        <th>Oluşturulma</th>
+                        <th>Son Teslim Tarihi</th>
+                        <th>Teslimler</th>
+                        <th>İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr id="emptyRow">
+                            <td colspan="9" class="text-center text-muted py-4">
+                                Henüz hiçbir ödev oluşturulmamış. Yeni ödev eklemek için yukarıdaki butonu kullanabilirsiniz.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var item in Model)
+                        {
+                            <tr id="assignmentRow_@item.AssignmentId">
+                                <td class="align-middle text-center font-weight-bold">@item.AssignmentId</td>
+                                <td class="align-middle">
+                                    <span class="font-weight-bold text-gray-900">@item.Title</span>
+                                    @if (!string.IsNullOrEmpty(item.AttachmentPath))
+                                    {
+                                        <a href="@item.AttachmentPath" target="_blank" class="badge badge-secondary ml-1" title="Ek Kılavuz/Dosya">
+                                            <i class="fas fa-paperclip"></i> Ek
+                                        </a>
+                                    }
+                                </td>
+                                <td class="align-middle">
+                                    <span class="badge badge-primary px-2 py-1">@(item.Course?.CourseName ?? "Genel")</span>
+                                </td>
+                                <td class="align-middle">
+                                    @if (item.AssignmentClassrooms != null && item.AssignmentClassrooms.Any())
+                                    {
+                                        foreach (var ac in item.AssignmentClassrooms)
+                                        {
+                                            <span class="badge badge-success mr-1 mb-1">@ac.Classroom?.ClassName</span>
+                                        }
+                                    }
+                                    @if (item.AssignmentStudents != null && item.AssignmentStudents.Any())
+                                    {
+                                        <div class="mt-1">
+                                            @foreach (var ast in item.AssignmentStudents)
+                                            {
+                                                <span class="badge badge-warning text-dark mr-1 mb-1"><i class="fas fa-user mr-1"></i>@ast.Student?.FullName</span>
+                                            }
+                                        </div>
+                                    }
+                                    @if ((item.AssignmentClassrooms == null || !item.AssignmentClassrooms.Any()) && (item.AssignmentStudents == null || !item.AssignmentStudents.Any()))
+                                    {
+                                        <span class="text-muted small">Tüm Sınıflar</span>
+                                    }
+                                </td>
+                                <td class="align-middle small">
+                                    @(item.Teacher?.FullName ?? "Yönetici")
+                                </td>
+                                <td class="align-middle small text-muted">
+                                    @item.CreatedDate.ToString("dd.MM.yyyy")
+                                </td>
+                                <td class="align-middle small">
+                                    @if (item.Deadline < DateTime.Now)
+                                    {
+                                        <span class="text-danger font-weight-bold">
+                                            <i class="fas fa-clock mr-1"></i> @item.Deadline.ToString("dd.MM.yyyy HH:mm") (Süresi Doldu)
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-success font-weight-bold">
+                                            <i class="fas fa-calendar-check mr-1"></i> @item.Deadline.ToString("dd.MM.yyyy HH:mm")
+                                        </span>
+                                    }
+                                </td>
+                                <td class="align-middle text-center">
+                                    <a asp-controller="Submission" asp-action="Index" asp-route-assignmentId="@item.AssignmentId" class="badge badge-info py-1 px-2">
+                                        <i class="fas fa-file-alt mr-1"></i> @item.Submissions.Count() Teslim
+                                    </a>
+                                </td>
+                                <td class="align-middle text-center">
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <a asp-action="Details" asp-route-id="@item.AssignmentId" class="btn btn-info" title="Detay">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a asp-action="Edit" asp-route-id="@item.AssignmentId" class="btn btn-warning" title="Düzenle">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <!-- AJAX İLE SİLME BUTONU -->
+                                        <button type="button" class="btn btn-danger" onclick="deleteAssignmentAjax(@item.AssignmentId, '@item.Title')" title="AJAX ile Sil">
+                                            <i class="fas fa-trash-alt"></i> Sil
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // -------------------------------------------------------------
+        // AJAX İLE ASENKRON ÖDEV SİLME METODU (Sayfa Yenilenmeden)
+        // -------------------------------------------------------------
+        function deleteAssignmentAjax(assignmentId, assignmentTitle) {
+            Swal.fire({
+                title: 'Ödevi Silmek İstiyor musunuz?',
+                text: '"' + assignmentTitle + '" başlıklı ödev ve ilişkili teslimler kalıcı olarak silinecektir!',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#e74a3b',
+                cancelButtonColor: '#858796',
+                confirmButtonText: '<i class="fas fa-trash-alt mr-1"></i> Evet, Sil',
+                cancelButtonText: 'İptal',
+                reverseButtons: true
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // Sayfa yenilenmeden AJAX POST isteği gönderiliyor
+                    $.ajax({
+                        url: '/Assignment/DeleteAjax/' + assignmentId,
+                        type: 'POST',
+                        dataType: 'json',
+                        success: function (response) {
+                            if (response.success) {
+                                // Tablodaki satırı animasyonla kaldırıyoruz
+                                $('#assignmentRow_' + assignmentId).fadeOut(500, function () {
+                                    $(this).remove();
+                                    // Eğer tabloda hiç satır kalmadıysa bilgi mesajı göster
+                                    if ($('#assignmentsTable tbody tr').length === 0) {
+                                        $('#assignmentsTable tbody').html('<tr id="emptyRow"><td colspan="9" class="text-center text-muted py-4">Henüz hiçbir ödev bulunmamaktadır.</td></tr>');
+                                    }
+                                });
+
+                                // Başarılı bildirimi göster
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'Başarıyla Silindi!',
+                                    text: response.message,
+                                    timer: 2500,
+                                    showConfirmButton: false
+                                });
+                            } else {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Hata!',
+                                    text: response.message
+                                });
+                            }
+                        },
+                        error: function (xhr, status, error) {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Sunucu Hatası!',
+                                text: 'Silme işlemi sırasında sunucuyla iletişim kurulamadı: ' + error
+                            });
+                        }
+                    });
+                }
+            });
+        }
+    </script>
+}

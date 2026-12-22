@@ -1,0 +1,79 @@
+@model ReyhanOdevDagitimPortali.Models.Assignment
+@{
+    Layout = "_LayoutStudent";
+    ViewData["Title"] = Model.Title;
+    var existingSubmission = ViewBag.ExistingSubmission as ReyhanOdevDagitimPortali.Models.Submission;
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="badge badge-primary mr-2">@(Model.Course?.CourseCode) - @(Model.Course?.CourseName)</span>
+                    <h4 class="d-inline font-weight-bold text-gray-900 align-middle">@Model.Title</h4>
+                </div>
+                <a asp-action="Index" class="btn btn-sm btn-secondary">
+                    <i class="fas fa-arrow-left mr-1"></i> Geri Dön
+                </a>
+            </div>
+            <div class="card-body">
+                <div class="row mb-4 text-muted small border-bottom pb-3">
+                    <div class="col-md-4">
+                        <i class="fas fa-user-tie mr-1"></i> <strong>Öğretmen:</strong> @(Model.Teacher?.FullName ?? "Öğretmen")
+                    </div>
+                    <div class="col-md-4">
+                        <i class="fas fa-calendar-alt mr-1"></i> <strong>Yayın Tarihi:</strong> @Model.CreatedDate.ToString("dd.MM.yyyy")
+                    </div>
+                    <div class="col-md-4">
+                        <i class="fas fa-hourglass-half mr-1 text-danger"></i> <strong>Son Teslim:</strong>
+                        <span class="text-danger font-weight-bold">@Model.Deadline.ToString("dd.MM.yyyy HH:mm")</span>
+                    </div>
+                </div>
+
+                <h6 class="font-weight-bold text-gray-800">Ödev Açıklaması ve Yönergeler</h6>
+                <div class="p-3 bg-light rounded border mb-4" style="white-space: pre-line;">
+                    @Model.Description
+                </div>
+
+                @if (!string.IsNullOrEmpty(Model.AttachmentPath))
+                {
+                    <div class="alert alert-info d-flex align-items-center justify-content-between">
+                        <div>
+                            <i class="fas fa-paperclip mr-2"></i> Öğretmen tarafından ödeve eklenen kılavuz / şablon dosyası mevcut.
+                        </div>
+                        <a href="@Model.AttachmentPath" target="_blank" class="btn btn-sm btn-info">
+                            <i class="fas fa-download mr-1"></i> Dosyayı İndir
+                        </a>
+                    </div>
+                }
+
+                @if (existingSubmission != null)
+                {
+                    <div class="card border-left-success bg-light mt-4">
+                        <div class="card-body">
+                            <h6 class="font-weight-bold text-success"><i class="fas fa-check-circle mr-1"></i> Mevcut Teslim Bilgileriniz</h6>
+                            <p class="small mb-1"><strong>Teslim Dosyası:</strong> @existingSubmission.FileName</p>
+                            <p class="small mb-1"><strong>Teslim Tarihi:</strong> @existingSubmission.SubmissionDate.ToString("dd.MM.yyyy HH:mm")</p>
+                            @if (existingSubmission.Grade.HasValue)
+                            {
+                                <p class="small mb-1"><strong>Notunuz:</strong> <span class="badge badge-success">@existingSubmission.Grade / 100</span></p>
+                                <p class="small mb-0"><strong>Öğretmen Geri Bildirimi:</strong> @(existingSubmission.TeacherFeedback ?? "-")</p>
+                            }
+                            else
+                            {
+                                <span class="badge badge-warning mt-1">Değerlendirme Bekliyor</span>
+                            }
+                        </div>
+                    </div>
+                }
+
+                <div class="mt-4 text-right">
+                    <a asp-action="Submit" asp-route-id="@Model.AssignmentId" class="btn btn-primary px-4 font-weight-bold">
+                        <i class="fas fa-cloud-upload-alt mr-2"></i> @(existingSubmission != null ? "Teslimimi Güncelle" : "Ödevi Şimdi Teslim Et")
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

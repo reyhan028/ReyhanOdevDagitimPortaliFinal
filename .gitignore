@@ -1,0 +1,23 @@
+## Visual Studio
+.vs/
+[Bb]in/
+[Oo]bj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vscode/
+
+# Build results
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+build/
+
+# NuGet Packages
+*.nupkg
+packages/
+
+# ASP.NET Core uploads (keep directory, ignore contents if needed, or keep sample files)
+# wwwroot/uploads/*

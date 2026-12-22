@@ -1,0 +1,106 @@
+@model ReyhanOdevDagitimPortali.Models.Assignment
+@{
+    ViewData["Title"] = "Ödev Detayı";
+}
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="fas fa-info-circle mr-1"></i> @Model.Title
+                </h6>
+                <div>
+                    <a asp-action="Edit" asp-route-id="@Model.AssignmentId" class="btn btn-sm btn-warning">
+                        <i class="fas fa-edit mr-1"></i> Düzenle
+                    </a>
+                    <a asp-action="Index" class="btn btn-sm btn-secondary">
+                        <i class="fas fa-arrow-left mr-1"></i> Listeye Dön
+                    </a>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="mb-4">
+                    <h5 class="font-weight-bold text-gray-900">Açıklama & Yönerge</h5>
+                    <div class="p-3 bg-light rounded border text-gray-800" style="white-space: pre-line;">
+                        @Model.Description
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Ders:</strong>
+                        <span class="badge badge-primary">@(Model.Course?.CourseName ?? "-") (@(Model.Course?.CourseCode ?? ""))</span>
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Ödevi Veren:</strong>
+                        <span>@(Model.Teacher?.FullName ?? "Yönetici")</span>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Oluşturulma Tarihi:</strong>
+                        <span>@Model.CreatedDate.ToString("dd.MM.yyyy HH:mm")</span>
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Son Teslim Tarihi:</strong>
+                        <span class="text-danger font-weight-bold">@Model.Deadline.ToString("dd.MM.yyyy HH:mm")</span>
+                    </div>
+                </div>
+
+                @if (!string.IsNullOrEmpty(Model.AttachmentPath))
+                {
+                    <div class="mt-4 p-3 border-left-info bg-light">
+                        <strong>Ek Dosya / Kılavuz:</strong>
+                        <a href="@Model.AttachmentPath" target="_blank" class="btn btn-sm btn-outline-info ml-2">
+                            <i class="fas fa-download mr-1"></i> Dosyayı İndir
+                        </a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-success">
+                    <i class="fas fa-file-signature mr-1"></i> Teslim Eden Öğrenciler (@Model.Submissions.Count())
+                </h6>
+            </div>
+            <div class="card-body p-0">
+                @if (!Model.Submissions.Any())
+                {
+                    <div class="p-3 text-center text-muted">Henüz teslim eden öğrenci bulunmamaktadır.</div>
+                }
+                else
+                {
+                    <ul class="list-group list-group-flush">
+                        @foreach (var sub in Model.Submissions)
+                        {
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="font-weight-bold">@(sub.Student?.FullName ?? "Öğrenci")</div>
+                                    <small class="text-muted">@sub.SubmissionDate.ToString("dd.MM.yyyy HH:mm")</small>
+                                </div>
+                                <div>
+                                    @if (sub.Grade.HasValue)
+                                    {
+                                        <span class="badge badge-success">@sub.Grade Puan</span>
+                                    }
+                                    else
+                                    {
+                                        <a asp-controller="Submission" asp-action="Review" asp-route-id="@sub.SubmissionId" class="btn btn-xs btn-outline-primary">
+                                            Not Ver
+                                        </a>
+                                    }
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+</div>

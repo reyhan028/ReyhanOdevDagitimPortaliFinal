@@ -1,0 +1,95 @@
+@model IEnumerable<ReyhanOdevDagitimPortali.Models.Submission>
+@{
+    ViewData["Title"] = "Ödev Teslimleri";
+}
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+        <h6 class="m-0 font-weight-bold text-primary">
+            <i class="fas fa-file-upload mr-1"></i> Öğrenci Ödev Teslimleri
+        </h6>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover" width="100%" cellspacing="0">
+                <thead class="thead-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Öğrenci Adı</th>
+                        <th>Ödev Başlığı</th>
+                        <th>Ders</th>
+                        <th>Teslim Tarihi</th>
+                        <th>Teslim Dosyası</th>
+                        <th>Öğrenci Notu</th>
+                        <th>Puan / Durum</th>
+                        <th>İşlem</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="9" class="text-center text-muted py-4">Henüz teslim edilmiş bir ödev bulunmamaktadır.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="align-middle text-center font-weight-bold">@item.SubmissionId</td>
+                                <td class="align-middle font-weight-bold">
+                                    <i class="fas fa-user-graduate text-info mr-1"></i>
+                                    @(item.Student?.FullName ?? "Öğrenci")
+                                </td>
+                                <td class="align-middle font-weight-bold text-primary">
+                                    @(item.Assignment?.Title ?? "-")
+                                </td>
+                                <td class="align-middle">
+                                    <span class="badge badge-light border">@(item.Assignment?.Course?.CourseName ?? "-")</span>
+                                </td>
+                                <td class="align-middle small">
+                                    @item.SubmissionDate.ToString("dd.MM.yyyy HH:mm")
+                                </td>
+                                <td class="align-middle">
+                                    @if (!string.IsNullOrEmpty(item.FilePath))
+                                    {
+                                        <a asp-action="Download" asp-route-filePath="@item.FilePath" class="btn btn-sm btn-outline-info">
+                                            <i class="fas fa-download mr-1"></i> @(string.IsNullOrEmpty(item.FileName) ? "Dosyayı İndir" : item.FileName)
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted small">Dosya yok</span>
+                                    }
+                                </td>
+                                <td class="align-middle small text-truncate" style="max-width: 150px;" title="@item.StudentNote">
+                                    @(string.IsNullOrEmpty(item.StudentNote) ? "-" : item.StudentNote)
+                                </td>
+                                <td class="align-middle text-center">
+                                    @if (item.Grade.HasValue)
+                                    {
+                                        <span class="badge badge-success px-2 py-1 font-weight-bold">
+                                            @item.Grade / 100
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-warning px-2 py-1">
+                                            <i class="fas fa-clock mr-1"></i> Notlandırılmadı
+                                        </span>
+                                    }
+                                </td>
+                                <td class="align-middle text-center">
+                                    <a asp-action="Review" asp-route-id="@item.SubmissionId" class="btn btn-sm btn-primary">
+                                        <i class="fas fa-check-double mr-1"></i> Notlandır
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

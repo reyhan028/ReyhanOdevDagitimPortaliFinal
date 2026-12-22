@@ -1,0 +1,152 @@
+@model IEnumerable<ReyhanOdevDagitimPortali.Models.Assignment>
+@{
+    Layout = "_LayoutStudent";
+    ViewData["Title"] = "Aktif Ödevlerim";
+    var courses = ViewBag.Courses as IEnumerable<ReyhanOdevDagitimPortali.Models.Course>;
+    var classrooms = ViewBag.Classrooms as IEnumerable<ReyhanOdevDagitimPortali.Models.Classroom>;
+    var selectedCourseId = ViewBag.SelectedCourseId as int?;
+    var selectedClassroomId = ViewBag.SelectedClassroomId as int?;
+    var mySubmissions = ViewBag.MySubmissions as List<ReyhanOdevDagitimPortali.Models.Submission> ?? new List<ReyhanOdevDagitimPortali.Models.Submission>();
+    var userClassroomName = ViewBag.UserClassroomName as string;
+}
+
+<!-- Başlık & Ders/Sınıf Filtresi -->
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <div>
+        <h2 class="h3 mb-1 text-gray-800 font-weight-bold">
+            <i class="fas fa-book-reader text-primary mr-2"></i> Ödev Panosu
+            @if (!string.IsNullOrEmpty(userClassroomName))
+            {
+                <span class="badge badge-success ml-2" style="font-size: 0.9rem;">@userClassroomName</span>
+            }
+        </h2>
+        <p class="text-muted small mb-0">Size atanan ödevleri sınıf veya derse göre filtreleyebilir, detaylarını görebilir ve teslim yükleyebilirsiniz.</p>
+    </div>
+
+    <div class="mt-3 mt-sm-0">
+        <form method="get" asp-action="Index" class="form-inline">
+            <label class="mr-2 small font-weight-bold text-gray-700">Sınıf:</label>
+            <select name="classroomId" class="form-control form-control-sm mr-3" onchange="this.form.submit()">
+                <option value="">Tüm Sınıflar</option>
+                @if (classrooms != null)
+                {
+                    foreach (var cls in classrooms)
+                    {
+                        if (selectedClassroomId == cls.ClassroomId)
+                        {
+                            <option value="@cls.ClassroomId" selected>@cls.ClassName</option>
+                        }
+                        else
+                        {
+                            <option value="@cls.ClassroomId">@cls.ClassName</option>
+                        }
+                    }
+                }
+            </select>
+
+            <label class="mr-2 small font-weight-bold text-gray-700">Ders:</label>
+            <select name="courseId" class="form-control form-control-sm mr-2" onchange="this.form.submit()">
+                <option value="">Tüm Dersler</option>
+                @if (courses != null)
+                {
+                    foreach (var c in courses)
+                    {
+                        if (selectedCourseId == c.CourseId)
+                        {
+                            <option value="@c.CourseId" selected>@c.CourseCode - @c.CourseName</option>
+                        }
+                        else
+                        {
+                            <option value="@c.CourseId">@c.CourseCode - @c.CourseName</option>
+                        }
+                    }
+                }
+            </select>
+        </form>
+    </div>
+</div>
+
+<!-- Ödev Kartları -->
+<div class="row">
+    @if (!Model.Any())
+    {
+        <div class="col-12">
+            <div class="card shadow-sm border-left-info">
+                <div class="card-body text-center py-5">
+                    <i class="fas fa-clipboard-list fa-3x text-gray-300 mb-3"></i>
+                    <h5 class="text-gray-700">Şu anda aktif bir ödev bulunmamaktadır.</h5>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        @foreach (var item in Model)
+        {
+            var submission = mySubmissions.FirstOrDefault(s => s.AssignmentId == item.AssignmentId);
+            var isExpired = item.Deadline < DateTime.Now;
+
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card shadow-sm h-100 @(submission != null ? "border-left-success" : (isExpired ? "border-left-danger" : "border-left-primary"))">
+                    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                        <span class="badge badge-primary">@(item.Course?.CourseCode ?? "DERS") - @(item.Course?.CourseName ?? "Genel")</span>
+                        @if (submission != null)
+                        {
+                            if (submission.Grade.HasValue)
+                            {
+                                <span class="badge badge-success"><i class="fas fa-star mr-1"></i> @submission.Grade Puan</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-info"><i class="fas fa-check mr-1"></i> Teslim Edildi</span>
+                            }
+                        }
+                        else if (isExpired)
+                        {
+                            <span class="badge badge-danger">Süresi Doldu</span>
+                        }
+                        else
+                        {
+                            <span class="badge badge-warning">Bekliyor</span>
+                        }
+                    </div>
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title font-weight-bold text-gray-900">@item.Title</h5>
+                        @if (item.AssignmentClassrooms != null && item.AssignmentClassrooms.Any())
+                        {
+                            <div class="mb-2">
+                                @foreach (var ac in item.AssignmentClassrooms)
+                                {
+                                    <span class="badge badge-light border text-success mr-1"><i class="fas fa-users mr-1"></i>@ac.Classroom?.ClassName</span>
+                                }
+                            </div>
+                        }
+                        <p class="card-text text-muted small flex-grow-1">
+                            @(item.Description.Length > 120 ? item.Description.Substring(0, 120) + "..." : item.Description)
+                        </p>
+
+                        <div class="border-top pt-3 mt-2">
+                            <div class="d-flex justify-content-between small mb-2">
+                                <span class="text-muted"><i class="fas fa-chalkboard-teacher mr-1"></i> @(item.Teacher?.FullName ?? "Öğretmen")</span>
+                            </div>
+                            <div class="d-flex justify-content-between small mb-3">
+                                <span class="font-weight-bold @(isExpired ? "text-danger" : "text-success")">
+                                    <i class="fas fa-clock mr-1"></i> Son Tarih: @item.Deadline.ToString("dd.MM.yyyy HH:mm")
+                                </span>
+                            </div>
+
+                            <div class="d-flex justify-content-between">
+                                <a asp-action="AssignmentDetail" asp-route-id="@item.AssignmentId" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-info-circle mr-1"></i> Detaylar
+                                </a>
+                                <a asp-action="Submit" asp-route-id="@item.AssignmentId" class="btn btn-sm @(submission != null ? "btn-success" : "btn-primary")">
+                                    <i class="fas fa-upload mr-1"></i> @(submission != null ? "Teslimi Güncelle" : "Ödev Teslim Et")
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+</div>

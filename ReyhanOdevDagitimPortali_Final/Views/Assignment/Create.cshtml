@@ -1,0 +1,151 @@
+@model ReyhanOdevDagitimPortali.ViewModels.AssignmentViewModel
+@{
+    ViewData["Title"] = "Yeni Ödev Oluştur";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="fas fa-plus-circle mr-1"></i> Yeni Ödev Oluştur ve Dağıt
+                </h6>
+                <a asp-action="Index" class="btn btn-sm btn-secondary">
+                    <i class="fas fa-arrow-left mr-1"></i> Listeye Dön
+                </a>
+            </div>
+            <div class="card-body">
+
+                <form asp-action="Create" method="post" enctype="multipart/form-data">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <!-- Ödev Başlığı -->
+                    <div class="form-group">
+                        <label asp-for="Title" class="font-weight-bold"></label>
+                        <input asp-for="Title" class="form-control" placeholder="Örn: Hafta 5 - ASP.NET Core MVC Form İşlemleri" />
+                        <span asp-validation-for="Title" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row">
+                        <!-- Ders Seçimi -->
+                        <div class="col-md-6 form-group">
+                            <label asp-for="CourseId" class="font-weight-bold"></label>
+                            <select asp-for="CourseId" class="form-control" asp-items="ViewBag.Courses">
+                                <option value="">-- Ders Seçiniz --</option>
+                            </select>
+                            <span asp-validation-for="CourseId" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Son Teslim Tarihi -->
+                        <div class="col-md-6 form-group">
+                            <label asp-for="Deadline" class="font-weight-bold"></label>
+                            <input asp-for="Deadline" type="datetime-local" class="form-control" />
+                            <span asp-validation-for="Deadline" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <!-- Çoklu Sınıf Seçimi -->
+                    <div class="form-group">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <label asp-for="SelectedClassroomIds" class="font-weight-bold mb-0"></label>
+                            <button type="button" class="btn btn-link btn-sm p-0" onclick="toggleAllClassrooms()">Tümünü Seç / Temizle</button>
+                        </div>
+                        <div class="border rounded p-3 bg-light">
+                            <div class="row">
+                                @if (ViewBag.Classrooms != null)
+                                {
+                                    foreach (var cls in (List<ReyhanOdevDagitimPortali.Models.Classroom>)ViewBag.Classrooms)
+                                    {
+                                        var isChecked = Model.SelectedClassroomIds != null && Model.SelectedClassroomIds.Contains(cls.ClassroomId);
+                                        <div class="col-md-3 col-6 mb-2">
+                                            <div class="custom-control custom-checkbox">
+                                                <input type="checkbox" class="custom-control-input classroom-checkbox"
+                                                       id="cls_@cls.ClassroomId" name="SelectedClassroomIds" value="@cls.ClassroomId"
+                                                       @(isChecked ? "checked" : "") />
+                                                <label class="custom-control-label font-weight-bold" for="cls_@cls.ClassroomId">
+                                                    @cls.ClassName
+                                                </label>
+                                            </div>
+                                        </div>
+                                    }
+                                }
+                            </div>
+                        </div>
+                        <span asp-validation-for="SelectedClassroomIds" class="text-danger small"></span>
+                    </div>
+
+                    <!-- Çoklu Öğrenci Seçimi (Tek Tek Seçilebilir) -->
+                    <div class="form-group">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <label asp-for="SelectedStudentIds" class="font-weight-bold mb-0"></label>
+                            <button type="button" class="btn btn-link btn-sm p-0" onclick="toggleAllStudents()">Tümünü Seç / Temizle</button>
+                        </div>
+                        <div class="border rounded p-3 bg-light">
+                            <div class="row">
+                                @if (ViewBag.Students != null)
+                                {
+                                    foreach (var stu in (List<ReyhanOdevDagitimPortali.Models.AppUser>)ViewBag.Students)
+                                    {
+                                        var isChecked = Model.SelectedStudentIds != null && Model.SelectedStudentIds.Contains(stu.Id);
+                                        <div class="col-md-4 col-6 mb-2">
+                                            <div class="custom-control custom-checkbox">
+                                                <input type="checkbox" class="custom-control-input student-checkbox"
+                                                       id="stu_@stu.Id" name="SelectedStudentIds" value="@stu.Id"
+                                                       @(isChecked ? "checked" : "") />
+                                                <label class="custom-control-label" for="stu_@stu.Id">
+                                                    @stu.FullName
+                                                </label>
+                                            </div>
+                                        </div>
+                                    }
+                                }
+                            </div>
+                        </div>
+                        <span asp-validation-for="SelectedStudentIds" class="text-danger small"></span>
+                    </div>
+
+                    <!-- Açıklama -->
+                    <div class="form-group">
+                        <label asp-for="Description" class="font-weight-bold"></label>
+                        <textarea asp-for="Description" rows="6" class="form-control" placeholder="Ödevin kapsamı, gereksinimleri ve yönergeleri buraya yazınız..."></textarea>
+                        <span asp-validation-for="Description" class="text-danger small"></span>
+                    </div>
+
+                    <!-- Dosya Eki -->
+                    <div class="form-group">
+                        <label asp-for="AttachmentFile" class="font-weight-bold"></label>
+                        <input asp-for="AttachmentFile" type="file" class="form-control-file" />
+                        <small class="form-text text-muted">Ödev için kaynak kod şablonu, kılavuz veya PDF belgesi ekleyebilirsiniz (İsteğe bağlı).</small>
+                        <span asp-validation-for="AttachmentFile" class="text-danger small"></span>
+                    </div>
+
+                    <hr />
+
+                    <div class="d-flex justify-content-end">
+                        <a asp-action="Index" class="btn btn-secondary mr-2">İptal</a>
+                        <button type="submit" class="btn btn-primary px-4 font-weight-bold">
+                            <i class="fas fa-paper-plane mr-1"></i> Ödevi Dağıt ve Yayınla
+                        </button>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        function toggleAllClassrooms() {
+            var checkboxes = document.querySelectorAll('.classroom-checkbox');
+            var allChecked = Array.from(checkboxes).every(cb => cb.checked);
+            checkboxes.forEach(cb => cb.checked = !allChecked);
+        }
+        function toggleAllStudents() {
+            var checkboxes = document.querySelectorAll('.student-checkbox');
+            var allChecked = Array.from(checkboxes).every(cb => cb.checked);
+            checkboxes.forEach(cb => cb.checked = !allChecked);
+        }
+    </script>
+}

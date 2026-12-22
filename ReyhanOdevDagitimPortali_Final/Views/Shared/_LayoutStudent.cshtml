@@ -1,0 +1,130 @@
+@using System.Security.Claims
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>@(ViewData["Title"] ?? "Öğrenci Portalı") - Reyhan Ödev Dağıtım Portalı</title>
+
+    <link href="~/Admin/vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css">
+    <link href="https://fonts.googleapis.com/css?family=Nunito:200,300,400,600,700,800,900" rel="stylesheet">
+    <link href="~/Admin/css/sb-admin-2.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="bg-light">
+
+    <!-- Top Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-gradient-primary shadow-sm mb-4">
+        <div class="container">
+            <a class="navbar-brand font-weight-bold" asp-controller="Student" asp-action="Index">
+                <i class="fas fa-graduation-cap mr-2"></i> Reyhan Ödev Portalı
+            </a>
+            <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#studentNavbar">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="studentNavbar">
+                <ul class="navbar-nav mr-auto">
+                    <li class="nav-item">
+                        <a class="nav-link text-white" asp-controller="Student" asp-action="Index">
+                            <i class="fas fa-tasks mr-1"></i> Aktif Ödevler
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" asp-controller="Student" asp-action="MySubmissions">
+                            <i class="fas fa-file-check mr-1"></i> Teslimlerim ve Notlarım
+                        </a>
+                    </li>
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link text-warning font-weight-bold" asp-controller="Admin" asp-action="Index">
+                                <i class="fas fa-cogs mr-1"></i> Admin Paneline Geç
+                            </a>
+                        </li>
+                    }
+                </ul>
+
+                <ul class="navbar-nav ml-auto">
+                    <li class="nav-item dropdown no-arrow">
+                        <a class="nav-link dropdown-toggle text-white" href="#" id="studentUserDropdown" role="button" data-toggle="dropdown">
+                            <i class="fas fa-user-graduate mr-1"></i>
+                            <span class="font-weight-bold">@(User.FindFirstValue(ClaimTypes.GivenName) ?? User.Identity?.Name)</span>
+                            <span class="badge badge-light text-primary ml-1">Öğrenci</span>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in">
+                            <a class="dropdown-item" asp-controller="Account" asp-action="Logout">
+                                <i class="fas fa-sign-out-alt fa-sm fa-fw mr-2 text-danger"></i> Güvenli Çıkış
+                            </a>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container pb-5">
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="fas fa-check-circle mr-2"></i> @TempData["SuccessMessage"]
+                <button type="button" class="close" data-dismiss="alert">&times;</button>
+            </div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="fas fa-exclamation-triangle mr-2"></i> @TempData["ErrorMessage"]
+                <button type="button" class="close" data-dismiss="alert">&times;</button>
+            </div>
+        }
+
+        @RenderBody()
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white border-top py-3 mt-auto">
+        <div class="container text-center text-muted small">
+            Reyhan &copy; @DateTime.Now.Year - İnternet Programcılığı I Final Projesi (Ödev Dağıtım Portalı)
+        </div>
+    </footer>
+
+    <script src="~/Admin/vendor/jquery/jquery.min.js"></script>
+    <script src="~/Admin/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="~/Admin/js/sb-admin-2.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <!-- SignalR Client JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.5/signalr.min.js"></script>
+
+    <script>
+        // Öğrenci Panelinde Canlı SignalR Bağlantısı (Yeni Ödev Bildirimi)
+        const studentConnection = new signalR.HubConnectionBuilder()
+            .withUrl("/portalHub")
+            .withAutomaticReconnect()
+            .build();
+
+        studentConnection.on("ReceiveAssignmentNotification", function (title, courseName, time) {
+            Swal.fire({
+                toast: true,
+                position: 'top-end',
+                icon: 'info',
+                title: 'Yeni Ödev Yayınlandı!',
+                html: '<strong>' + courseName + '</strong> dersi için <b>' + title + '</b> ödevi eklendi (' + time + ').',
+                showConfirmButton: false,
+                timer: 6000,
+                timerProgressBar: true
+            });
+        });
+
+        studentConnection.start().catch(function (err) {
+            console.error(err.toString());
+        });
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

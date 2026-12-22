@@ -1,0 +1,90 @@
+@model ReyhanOdevDagitimPortali.ViewModels.SubmissionReviewViewModel
+@{
+    ViewData["Title"] = "Ödevi Notlandır ve Değerlendir";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="fas fa-clipboard-check mr-1"></i> Ödevi Notlandır ve Değerlendir
+                </h6>
+                <a asp-action="Index" class="btn btn-sm btn-secondary">
+                    <i class="fas fa-arrow-left mr-1"></i> Listeye Dön
+                </a>
+            </div>
+            <div class="card-body">
+
+                <!-- Özet Bilgi Kutusu -->
+                <div class="card bg-light mb-4 p-3 border-left-primary">
+                    <div class="row">
+                        <div class="col-md-6 mb-2">
+                            <strong>Öğrenci:</strong> @Model.StudentName
+                        </div>
+                        <div class="col-md-6 mb-2">
+                            <strong>Ders:</strong> @Model.CourseName
+                        </div>
+                        <div class="col-md-6 mb-2">
+                            <strong>Ödev Başlığı:</strong> @Model.AssignmentTitle
+                        </div>
+                        <div class="col-md-6 mb-2">
+                            <strong>Teslim Tarihi:</strong> @Model.SubmissionDate.ToString("dd.MM.yyyy HH:mm")
+                        </div>
+                    </div>
+                    @if (!string.IsNullOrEmpty(Model.StudentNote))
+                    {
+                        <div class="mt-2 pt-2 border-top">
+                            <strong>Öğrenci Notu:</strong>
+                            <p class="mb-0 text-muted font-italic">"@Model.StudentNote"</p>
+                        </div>
+                    }
+                    @if (!string.IsNullOrEmpty(Model.FilePath))
+                    {
+                        <div class="mt-2 pt-2 border-top">
+                            <strong>Teslim Edilen Dosya:</strong>
+                            <a asp-action="Download" asp-route-filePath="@Model.FilePath" class="btn btn-sm btn-success ml-2">
+                                <i class="fas fa-download mr-1"></i> @(string.IsNullOrEmpty(Model.FileName) ? "Dosyayı İndir" : Model.FileName)
+                            </a>
+                        </div>
+                    }
+                </div>
+
+                <form asp-action="Review" method="post">
+                    <input type="hidden" asp-for="SubmissionId" />
+                    <input type="hidden" asp-for="AssignmentId" />
+
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <!-- Not Girişi -->
+                    <div class="form-group">
+                        <label asp-for="Grade" class="font-weight-bold"></label>
+                        <input asp-for="Grade" type="number" min="0" max="100" class="form-control form-control-lg col-md-4" placeholder="0 - 100" />
+                        <span asp-validation-for="Grade" class="text-danger small"></span>
+                    </div>
+
+                    <!-- Geri Bildirim -->
+                    <div class="form-group">
+                        <label asp-for="TeacherFeedback" class="font-weight-bold"></label>
+                        <textarea asp-for="TeacherFeedback" rows="4" class="form-control" placeholder="Öğrenciye iletilecek değerlendirme ve geri bildirim notları..."></textarea>
+                        <span asp-validation-for="TeacherFeedback" class="text-danger small"></span>
+                    </div>
+
+                    <hr />
+
+                    <div class="d-flex justify-content-end">
+                        <a asp-action="Index" class="btn btn-secondary mr-2">İptal</a>
+                        <button type="submit" class="btn btn-primary px-4 font-weight-bold">
+                            <i class="fas fa-check mr-1"></i> Notu Kaydet
+                        </button>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
